@@ -2,46 +2,138 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "MarketNewsFeed",
   "type": "object",
-  "required": ["schema_version", "generated_at", "items"],
+  "required": [
+    "schema_version",
+    "generated_at",
+    "items"
+  ],
   "properties": {
-    "schema_version": { "type": "string", "const": "1.0" },
-    "generated_at": { "type": "string", "format": "date-time" },
-    "window_minutes": { "type": "integer", "description": "How far back this run looked" },
+    "schema_version": {
+      "type": "string",
+      "const": "2.0"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "window_minutes": {
+      "type": "integer",
+      "description": "How far back this run looked"
+    },
     "items": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "published_at", "headline", "category", "impact", "assets"],
+        "required": [
+          "id",
+          "published_at",
+          "headline",
+          "category",
+          "max_impact",
+          "assets"
+        ],
         "properties": {
-          "id": { "type": "string", "description": "Stable hash of source + headline, for de-duplication" },
-          "published_at": { "type": "string", "format": "date-time" },
-          "headline": { "type": "string" },
-          "summary": { "type": "string" },
-          "source": { "type": "string" },
+          "id": {
+            "type": "string",
+            "description": "Stable hash of source + headline, for de-duplication"
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
           "category": {
             "type": "string",
-            "enum": ["central_bank", "macro_data", "geopolitical", "supply", "regulation", "corporate", "crypto_event", "other"]
+            "enum": [
+              "central_bank",
+              "macro_data",
+              "geopolitical",
+              "supply",
+              "regulation",
+              "corporate",
+              "crypto_event",
+              "other"
+            ]
           },
-          "impact": { "type": "string", "enum": ["high", "medium", "low"] },
-          "impact_score": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "max_impact": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "Largest absolute asset impact in this item (0 to 3), for quick filtering"
+          },
           "assets": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["symbol", "direction"],
+              "required": [
+                "symbol",
+                "impact"
+              ],
               "properties": {
                 "symbol": {
                   "type": "string",
-                  "enum": ["NIFTY50", "MCX_CRUDEOIL", "MCX_GOLD", "MCX_SILVER", "BTC", "ETH", "SOL", "XRP", "LINK", "BNB", "USDINR"]
+                  "enum": [
+                    "NIFTY50",
+                    "MCX_CRUDEOIL",
+                    "MCX_GOLD",
+                    "MCX_SILVER",
+                    "BTC",
+                    "ETH",
+                    "SOL",
+                    "XRP",
+                    "LINK",
+                    "BNB",
+                    "USDINR"
+                  ]
                 },
-                "direction": { "type": "string", "enum": ["bullish", "bearish", "neutral", "uncertain"] },
-                "direction_score": { "type": "number", "minimum": -1, "maximum": 1 },
-                "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
-                "horizon": { "type": "string", "enum": ["intraday", "1-3d", "1w+"] }
+                "impact": {
+                  "type": "integer",
+                  "minimum": -3,
+                  "maximum": 3,
+                  "description": "-3 extremely negative, -2 negative, -1 marginally negative, 0 neutral, +1 marginally positive, +2 positive, +3 extremely positive (for the asset's price)"
+                },
+                "impact_label": {
+                  "type": "string",
+                  "enum": [
+                    "extremely_negative",
+                    "negative",
+                    "marginally_negative",
+                    "neutral",
+                    "marginally_positive",
+                    "positive",
+                    "extremely_positive"
+                  ],
+                  "description": "The impact number in words"
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "horizon": {
+                  "type": "string",
+                  "enum": [
+                    "intraday",
+                    "1-3d",
+                    "1w+"
+                  ]
+                }
               }
             }
           },
-          "expires_at": { "type": "string", "format": "date-time", "description": "When the item should stop counting" }
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the item should stop counting"
+          }
         }
       }
     }

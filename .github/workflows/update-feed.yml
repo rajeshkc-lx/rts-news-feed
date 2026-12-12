@@ -4,6 +4,16 @@ on:
   schedule:
     - cron: "*/10 * * * *"   # every 10 minutes (UTC); GitHub can start runs a few minutes late
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Classify and publish news.json on this run, even while publishing is paused"
+        type: boolean
+        default: true
+
+# Publishing switch: scheduled runs classify headlines and update news.json
+# only while the repository variable NEWS_PUBLISH is "true" (Settings, Secrets
+# and variables, Actions, Variables). Without it, the schedule still runs but
+# only fetches the RSS feeds and logs them: no Claude API call, no commit.
 
 permissions:
   contents: write
@@ -40,10 +50,11 @@ jobs:
         id: collect
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          NEWS_PUBLISH: ${{ (vars.NEWS_PUBLISH == 'true' || inputs.publish == true) && 'true' || 'false' }}
         run: python scripts/collect_news.py
 
       - name: Commit feed
-        if: steps.collect.outputs.changed == 'true'
+        if: steps.collect.outputs.changed == 'true' && steps.collect.outputs.publish == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

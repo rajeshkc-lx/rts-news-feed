@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build or check news.json for the MarketNewsFeed v1.0 schema.
+"""Build or check news.json for the MarketNewsFeed v2.0 schema.
 
 Usage:
   python3 scripts/update_feed.py --new new_items.json   # merge new items, write news.json
@@ -13,6 +13,12 @@ new ones (a new item replaces an old one with the same id), drops items whose
 expires_at has passed (items with no expires_at are dropped 24 h after
 published_at), sorts newest first, sets generated_at to now, validates against
 schema/news-feed.schema.json and only then writes news.json.
+
+Impact scale (v2.0): each asset has an integer "impact" from -3 to +3 and an
+"impact_label" in words; each item has "max_impact", the largest absolute
+asset impact. If an item has no impact_label or max_impact, they are filled in
+from the asset impacts. Items still in the old v1.0 shape (no asset impact)
+are dropped on merge.
 """
 import argparse
 import hashlib
@@ -26,6 +32,12 @@ FEED = ROOT / "news.json"
 SCHEMA = ROOT / "schema" / "news-feed.schema.json"
 WINDOW_MINUTES = 70
 DEFAULT_TTL = timedelta(hours=24)
+SCHEMA_VERSION = "2.0"
+IMPACT_LABELS = {
+    -3: "extremely_negative", -2: "negative", -1: "marginally_negative",
+    0: "neutral",
+    1: "marginally_positive", 2: "positive", 3: "extremely_positive",
+}
 
 
 def parse_ts(value):
@@ -44,6 +56,21 @@ def make_id(item):
     return hashlib.sha1(key.encode("utf-8")).hexdigest()[:16]
 
 
+def normalize(item):
+    """Fill impact_label and max_impact from the asset impacts."""
+    for a in item.get("assets", []):
+        if isinstance(a.get("impact"), int) and a["impact"] in IMPACT_LABELS:
+            a.setdefault("impact_label", IMPACT_LABELS[a["impact"]])
+    impacts = [abs(a["impact"]) for a in item.get("assets", []) if isinstance(a.get("impact"), int)]
+    item.setdefault("max_impact", max(impacts, default=0))
+    return item
+
+
+def is_current_shape(item):
+    """False for items written by the old v1.0 schema (no per-asset impact)."""
+    return "max_impact" in item and all("impact" in a for a in item.get("assets", []))
+
+
 def validate(feed):
     import jsonschema
     schema = json.loads(SCHEMA.read_text())
@@ -57,6 +84,11 @@ def validate(feed):
         symbols = [a["symbol"] for a in item["assets"]]
         if len(symbols) != len(set(symbols)):
             raise ValueError(f"item {item['id']} lists a symbol twice")
+        for a in item["assets"]:
+            if "impact_label" in a and a["impact_label"] != IMPACT_LABELS[a["impact"]]:
+                raise ValueError(f"item {item['id']}: impact_label does not match impact for {a['symbol']}")
+        if item["max_impact"] != max((abs(a["impact"]) for a in item["assets"]), default=0):
+            raise ValueError(f"item {item['id']}: max_impact is not the largest absolute asset impact")
 
 
 def expired(item, now):
@@ -69,7 +101,8 @@ def load_items():
     if not FEED.exists():
         return []
     try:
-        return json.loads(FEED.read_text()).get("items", [])
+        items = json.loads(FEED.read_text()).get("items", [])
+        return [i for i in items if is_current_shape(i)]
     except (json.JSONDecodeError, AttributeError):
         print("warning: existing news.json unreadable, starting fresh", file=sys.stderr)
         return []
@@ -85,6 +118,7 @@ def merge_and_write(new_items, now=None):
     old_items = load_items()
     for item in new_items:
         item.setdefault("id", make_id(item))
+        normalize(item)
 
     merged = {}
     for item in old_items + new_items:  # new ones win on equal id
@@ -93,7 +127,7 @@ def merge_and_write(new_items, now=None):
     items.sort(key=lambda i: parse_ts(i["published_at"]), reverse=True)
 
     feed = {
-        "schema_version": "1.0",
+        "schema_version": SCHEMA_VERSION,
         "generated_at": iso(now),
         "window_minutes": WINDOW_MINUTES,
         "items": items,
