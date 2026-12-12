@@ -1,0 +1,23 @@
+{
+  "_comment": "Public RSS/Atom feeds to scan. Add or remove entries freely; a feed that fails is logged and skipped.",
+  "feeds": [
+    {"name": "Economic Times Markets", "url": "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms"},
+    {"name": "Moneycontrol Market Reports", "url": "https://www.moneycontrol.com/rss/marketreports.xml"},
+    {"name": "Moneycontrol Business", "url": "https://www.moneycontrol.com/rss/business.xml"},
+    {"name": "Livemint Markets", "url": "https://www.livemint.com/rss/markets"},
+    {"name": "Business Standard Markets", "url": "https://www.business-standard.com/rss/markets-106.rss"},
+    {"name": "RBI Press Releases", "url": "https://www.rbi.org.in/pressreleases_rss.xml"},
+    {"name": "Federal Reserve Press", "url": "https://www.federalreserve.gov/feeds/press_all.xml"},
+    {"name": "CNBC Top News", "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html"},
+    {"name": "CNBC Economy", "url": "https://www.cnbc.com/id/20910258/device/rss/rss.html"},
+    {"name": "OilPrice", "url": "https://oilprice.com/rss/main"},
+    {"name": "FXStreet News", "url": "https://www.fxstreet.com/rss/news"},
+    {"name": "CoinDesk", "url": "https://www.coindesk.com/arc/outboundfeeds/rss/"},
+    {"name": "Cointelegraph", "url": "https://cointelegraph.com/rss"},
+    {"name": "Decrypt", "url": "https://decrypt.co/feed"},
+    {"name": "Google News: India markets", "url": "https://news.google.com/rss/search?q=Nifty+OR+Sensex+OR+RBI+OR+SEBI+OR+rupee+when:1h&hl=en-IN&gl=IN&ceid=IN:en"},
+    {"name": "Google News: commodities", "url": "https://news.google.com/rss/search?q=crude+oil+OR+OPEC+OR+gold+price+OR+silver+price+OR+EIA+when:1h&hl=en-IN&gl=IN&ceid=IN:en"},
+    {"name": "Google News: macro", "url": "https://news.google.com/rss/search?q=Federal+Reserve+OR+CPI+OR+jobs+report+OR+payrolls+OR+sanctions+when:1h&hl=en-US&gl=US&ceid=US:en"},
+    {"name": "Google News: crypto", "url": "https://news.google.com/rss/search?q=bitcoin+OR+ethereum+OR+solana+OR+XRP+OR+crypto+ETF+OR+exchange+hack+when:1h&hl=en-US&gl=US&ceid=US:en"}
+  ]
+}

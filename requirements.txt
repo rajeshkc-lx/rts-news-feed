@@ -1,0 +1,2 @@
+anthropic>=2.20,<3
+jsonschema>=4.18,<5

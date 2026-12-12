@@ -1,8 +1,46 @@
 # rts-news-feed
 
-An hourly feed of high-impact market news for NIFTY50, MCX crude oil, gold and
+A feed of high-impact market news for NIFTY50, MCX crude oil, gold and
 silver, BTC, ETH, SOL, XRP, LINK, BNB and USDINR, as one JSON file that a
-trading client can fetch with a plain GET.
+trading client can fetch with a plain GET. A GitHub Actions workflow refreshes
+it every 10 minutes.
+
+## How it works
+
+Every 10 minutes `.github/workflows/update-feed.yml` runs `scripts/collect_news.py`:
+
+1. It reads the public RSS feeds listed in `scripts/feeds.json` (Indian markets,
+   RBI, the Fed, oil, forex, crypto and Google News searches) and keeps
+   headlines from the last 70 minutes.
+2. It skips headlines already in `news.json` or already looked at
+   (`state/seen.json`, kept for 3 days), so each headline is classified once.
+3. It sends only the new headlines to the Claude API (`claude-haiku-5-5`, with
+   structured output) to rate impact and direction per asset. Headlines rated
+   medium or high impact are kept; routine news is dropped.
+4. `scripts/update_feed.py` merges them into `news.json`, removes expired items,
+   validates the file against the schema and writes it.
+5. The workflow commits `news.json` and `state/seen.json` when something
+   changed, and at least once an hour so `generated_at` stays fresh.
+
+GitHub's scheduler often starts runs a few minutes late, and can skip runs at
+busy times, so expect updates roughly every 10 to 15 minutes.
+
+## Turning it on: the API key
+
+The workflow needs a Claude API key, stored as a repository secret. Without it,
+runs still fetch the feeds and log what they found, but change nothing.
+
+1. Create a key in the Claude Console (https://platform.claude.com, API Keys).
+   Setting a monthly spend limit there is a good idea.
+2. In this repo on GitHub, open Settings, then Secrets and variables, then Actions.
+3. Choose New repository secret. Name it `ANTHROPIC_API_KEY`, paste the key as
+   the value, and save.
+4. Open the Actions tab, pick "Update news feed", and choose Run workflow to
+   start the first run without waiting for the schedule.
+
+Never put the key in a file in this repo: the repo is public.
+
+To add or remove news sources, edit `scripts/feeds.json`.
 
 ## Fetching it
 
@@ -23,7 +61,11 @@ feed = requests.get(
 
 ## Files
 
-- `news.json`: the feed, rewritten every hour.
+- `news.json`: the feed.
+- `.github/workflows/update-feed.yml`: the 10-minute schedule.
+- `scripts/collect_news.py`: fetches the RSS feeds and classifies new headlines with Claude.
+- `scripts/feeds.json`: the list of news sources.
+- `state/seen.json`: ids of headlines already looked at.
 - `schema/news-feed.schema.json`: JSON Schema (draft 2020-12), `MarketNewsFeed` v1.0.
 - `scripts/update_feed.py`: merges new items, drops expired ones, validates and writes `news.json`.
 
@@ -34,8 +76,8 @@ Top level:
 | Field | Meaning |
 |---|---|
 | `schema_version` | Always `"1.0"` for this schema. |
-| `generated_at` | UTC time the file was written. It changes every hour even when there is no news, so it doubles as a heartbeat. |
-| `window_minutes` | How far back that run searched for news (70). |
+| `generated_at` | UTC time the file was written. It is refreshed at least once an hour even when there is no news, so it doubles as a heartbeat. |
+| `window_minutes` | How far back each run looks for headlines (70). |
 | `items` | News items, newest first. Empty when nothing high-impact happened. |
 
 Each item:

@@ -65,29 +65,24 @@ def expired(item, now):
     return parse_ts(item["published_at"]) + DEFAULT_TTL <= now
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    g = ap.add_mutually_exclusive_group(required=True)
-    g.add_argument("--new", type=Path, help="JSON array of new items")
-    g.add_argument("--check", action="store_true", help="validate news.json only")
-    args = ap.parse_args()
+def load_items():
+    if not FEED.exists():
+        return []
+    try:
+        return json.loads(FEED.read_text()).get("items", [])
+    except (json.JSONDecodeError, AttributeError):
+        print("warning: existing news.json unreadable, starting fresh", file=sys.stderr)
+        return []
 
-    if args.check:
-        validate(json.loads(FEED.read_text()))
-        print("news.json is valid")
-        return
 
-    now = datetime.now(timezone.utc)
-    old_items = []
-    if FEED.exists():
-        try:
-            old_items = json.loads(FEED.read_text()).get("items", [])
-        except (json.JSONDecodeError, AttributeError):
-            print("warning: existing news.json unreadable, starting fresh", file=sys.stderr)
+def merge_and_write(new_items, now=None):
+    """Merge new items into news.json, drop expired ones, validate and write.
 
-    new_items = json.loads(args.new.read_text())
-    if not isinstance(new_items, list):
-        sys.exit("new items file must hold a JSON array")
+    Returns (feed, changed) where changed is True when the item list differs
+    from what was in news.json before (generated_at alone does not count).
+    """
+    now = now or datetime.now(timezone.utc)
+    old_items = load_items()
     for item in new_items:
         item.setdefault("id", make_id(item))
 
@@ -105,8 +100,28 @@ def main():
     }
     validate(feed)
     FEED.write_text(json.dumps(feed, indent=2, ensure_ascii=False) + "\n")
+    changed = items != old_items
     print(f"wrote news.json: {len(items)} items "
           f"({len(new_items)} new, {len(old_items)} previous)")
+    return feed, changed
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--new", type=Path, help="JSON array of new items")
+    g.add_argument("--check", action="store_true", help="validate news.json only")
+    args = ap.parse_args()
+
+    if args.check:
+        validate(json.loads(FEED.read_text()))
+        print("news.json is valid")
+        return
+
+    new_items = json.loads(args.new.read_text())
+    if not isinstance(new_items, list):
+        sys.exit("new items file must hold a JSON array")
+    merge_and_write(new_items)
 
 
 if __name__ == "__main__":
