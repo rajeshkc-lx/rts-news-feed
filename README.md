@@ -3,12 +3,12 @@
 A feed of high-impact market news for NIFTY50, MCX crude oil, gold and
 silver, BTC, ETH, SOL, XRP, LINK, BNB and USDINR, as one JSON file that a
 trading client can fetch with a plain GET. A GitHub Actions workflow runs every
-10 minutes; it publishes only while publishing is switched on (see
+15 minutes; it publishes only while publishing is switched on (see
 "Pausing and resuming").
 
 ## How it works
 
-Every 10 minutes `.github/workflows/update-feed.yml` runs `scripts/collect_news.py`:
+Every 15 minutes `.github/workflows/update-feed.yml` runs `scripts/collect_news.py`:
 
 1. It reads the public RSS feeds listed in `scripts/feeds.json` (Indian markets,
    RBI, the Fed, oil, forex, crypto and Google News searches) and keeps
@@ -28,7 +28,7 @@ Every 10 minutes `.github/workflows/update-feed.yml` runs `scripts/collect_news.
    stays fresh.
 
 GitHub's scheduler often starts runs a few minutes late, and can skip runs at
-busy times, so expect updates roughly every 10 to 15 minutes.
+busy times, so expect updates roughly every 15 to 20 minutes.
 
 ## Turning it on: the API key
 
@@ -85,7 +85,7 @@ feed = requests.get(
 ## Files
 
 - `news.json`: the feed.
-- `.github/workflows/update-feed.yml`: the 10-minute schedule and the `NEWS_PUBLISH` switch.
+- `.github/workflows/update-feed.yml`: the 15-minute schedule and the `NEWS_PUBLISH` switch.
 - `scripts/collect_news.py`: fetches the RSS feeds and classifies new headlines with Claude.
 - `scripts/feeds.json`: the list of news sources.
 - `state/seen.json`: ids of headlines already looked at.

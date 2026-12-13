@@ -2,7 +2,7 @@ name: Update news feed
 
 on:
   schedule:
-    - cron: "*/10 * * * *"   # every 10 minutes (UTC); GitHub can start runs a few minutes late
+    - cron: "*/15 * * * *"   # every 15 minutes (UTC); GitHub can start runs a few minutes late
   workflow_dispatch:
     inputs:
       publish:

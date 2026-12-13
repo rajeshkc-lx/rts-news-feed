@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Collect market news from RSS feeds, classify it with Claude, update news.json.
 
-Run by .github/workflows/update-feed.yml every 10 minutes.
+Run by .github/workflows/update-feed.yml every 15 minutes.
 
 1. Fetch every feed in scripts/feeds.json and keep headlines published in the
    last WINDOW_MINUTES.
