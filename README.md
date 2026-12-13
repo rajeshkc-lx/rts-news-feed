@@ -82,58 +82,17 @@ feed = requests.get(
 ).json()
 ```
 
-## Candles for chart reads
+## Candles (stopped)
 
-A second workflow, `.github/workflows/update-candles.yml`, runs every 15
-minutes and runs `scripts/collect_candles.py`. It needs no API key. It saves
-the last 200 candles for each market, with indicators worked out from closed
-candles, under `candles/`:
-
-| File | Market | Interval | Source |
-|---|---|---|---|
-| `candles/crypto/BTC_15m.json` (also ETH, SOL, XRP, LINK, BNB) | Crypto, USD | 15m | Delta Exchange India perpetuals; falls back to Binance.US spot, then Coinbase spot |
-| `candles/nifty/NIFTY50_5m.json` | Nifty 50 index | 5m | Yahoo Finance (`^NSEI`) |
-| `candles/commodities/CRUDE_15m.json` | NYMEX WTI crude, USD/bbl | 15m | Yahoo Finance (`CL=F`) |
-| `candles/commodities/GOLD_15m.json` | COMEX gold, USD/oz | 15m | Yahoo Finance (`GC=F`) |
-| `candles/commodities/SILVER_15m.json` | COMEX silver, USD/oz | 15m | Yahoo Finance (`SI=F`) |
-| `candles/commodities/USDINR_15m.json` | USD/INR | 15m | Yahoo Finance (`INR=X`) |
-| `candles/index.json` | Every file's source, newest candle and any fetch error | | |
-
-The commodity files are international futures, not MCX contracts: there is no
-free MCX intraday feed. MCX prices follow them closely through USD/INR, but
-levels differ (duties, contract months), so label them as international.
-
-Raw URLs (no token needed; GitHub's CDN can serve a copy up to about 5 minutes old):
-
-```
-https://raw.githubusercontent.com/rajeshkc-lx/rts-news-feed/main/candles/index.json
-https://raw.githubusercontent.com/rajeshkc-lx/rts-news-feed/main/candles/crypto/BTC_15m.json
-https://raw.githubusercontent.com/rajeshkc-lx/rts-news-feed/main/candles/nifty/NIFTY50_5m.json
-https://raw.githubusercontent.com/rajeshkc-lx/rts-news-feed/main/candles/commodities/GOLD_15m.json
-```
-
-Each file:
-
-| Field | Meaning |
-|---|---|
-| `generated_at` | UTC time the file was last rewritten. A file is rewritten only when its candles change, so Nifty and commodity files stay still while their markets are closed. |
-| `source`, `description`, `interval` | Where the candles came from and what they are. |
-| `last_candle_open`, `last_candle_is_forming` | Open time (UTC) of the newest candle, and whether it is still forming. |
-| `indicators` | From closed candles: `close`, two EMAs (EMA20/EMA50; EMA9/EMA21 for Nifty), `rsi14` (Wilder), `trend` (`up`, `down`, `sideways`), `trend_strength_pct` and the rule used. |
-| `indicators_1h` | Commodities only: the same on 1h candles built from the 15m ones, aligned to IST clock hours. |
-| `session_today_ist` | Nifty only: today's open, high, low and last, and the previous session's close. |
-| `candles` | Oldest first, rows of `[time (UTC open), open, high, low, close, volume]`. Nifty volume is 0 (Yahoo gives none for the index), so VWAP can't be worked out. |
-
-If a fetch fails, the previous file stays and `candles/index.json` shows
-`last_error` for it. Treat a crypto file whose `last_candle_open` is more than
-about 45 minutes old as stale.
+The 15-minute candle job was removed on 2026-12-13; chart signals now come from
+TradingView alerts. The files under `candles/` are the last snapshot it saved
+and are no longer updated.
 
 ## Files
 
 - `news.json`: the feed.
 - `.github/workflows/update-feed.yml`: the 10-minute schedule and the `NEWS_PUBLISH` switch.
-- `.github/workflows/update-candles.yml` and `scripts/collect_candles.py`: the 15-minute candle job.
-- `candles/`: candle files for the chart reads.
+- `candles/`: last snapshot from the old candle job (no longer updated).
 - `scripts/collect_news.py`: fetches the RSS feeds and classifies new headlines with Claude.
 - `scripts/feeds.json`: the list of news sources.
 - `state/seen.json`: ids of headlines already looked at.
