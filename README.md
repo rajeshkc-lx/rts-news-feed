@@ -82,17 +82,10 @@ feed = requests.get(
 ).json()
 ```
 
-## Candles (stopped)
-
-The 15-minute candle job was removed on 2026-12-13; chart signals now come from
-TradingView alerts. The files under `candles/` are the last snapshot it saved
-and are no longer updated.
-
 ## Files
 
 - `news.json`: the feed.
 - `.github/workflows/update-feed.yml`: the 10-minute schedule and the `NEWS_PUBLISH` switch.
-- `candles/`: last snapshot from the old candle job (no longer updated).
 - `scripts/collect_news.py`: fetches the RSS feeds and classifies new headlines with Claude.
 - `scripts/feeds.json`: the list of news sources.
 - `state/seen.json`: ids of headlines already looked at.
