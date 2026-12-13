@@ -1,19 +1,19 @@
 {
  "files": {
   "commodities/CRUDE_15m.json": {
-   "last_candle_open": "2026-12-11T21:45:00Z",
+   "last_candle_open": "2026-12-11T21:59:58Z",
    "source": "yahoo_finance",
-   "updated_at": "2026-12-12T13:54:37Z"
+   "updated_at": "2026-12-13T05:28:27Z"
   },
   "commodities/GOLD_15m.json": {
-   "last_candle_open": "2026-12-11T21:45:00Z",
+   "last_candle_open": "2026-12-11T21:59:55Z",
    "source": "yahoo_finance",
-   "updated_at": "2026-12-12T13:54:37Z"
+   "updated_at": "2026-12-13T05:28:27Z"
   },
   "commodities/SILVER_15m.json": {
-   "last_candle_open": "2026-12-11T21:45:00Z",
+   "last_candle_open": "2026-12-11T21:59:59Z",
    "source": "yahoo_finance",
-   "updated_at": "2026-12-12T13:54:37Z"
+   "updated_at": "2026-12-13T05:28:27Z"
   },
   "commodities/USDINR_15m.json": {
    "last_candle_open": "2026-12-11T22:15:00Z",
@@ -21,34 +21,34 @@
    "updated_at": "2026-12-12T13:54:37Z"
   },
   "crypto/BNB_15m.json": {
-   "last_candle_open": "2026-12-12T13:45:00Z",
+   "last_candle_open": "2026-12-13T05:15:00Z",
    "source": "delta_india",
-   "updated_at": "2026-12-12T13:54:37Z"
+   "updated_at": "2026-12-13T05:28:27Z"
   },
   "crypto/BTC_15m.json": {
-   "last_candle_open": "2026-12-12T13:45:00Z",
+   "last_candle_open": "2026-12-13T05:15:00Z",
    "source": "delta_india",
-   "updated_at": "2026-12-12T13:54:37Z"
+   "updated_at": "2026-12-13T05:28:27Z"
   },
   "crypto/ETH_15m.json": {
-   "last_candle_open": "2026-12-12T13:45:00Z",
+   "last_candle_open": "2026-12-13T05:15:00Z",
    "source": "delta_india",
-   "updated_at": "2026-12-12T13:54:37Z"
+   "updated_at": "2026-12-13T05:28:27Z"
   },
   "crypto/LINK_15m.json": {
-   "last_candle_open": "2026-12-12T13:45:00Z",
+   "last_candle_open": "2026-12-13T05:15:00Z",
    "source": "delta_india",
-   "updated_at": "2026-12-12T13:54:37Z"
+   "updated_at": "2026-12-13T05:28:27Z"
   },
   "crypto/SOL_15m.json": {
-   "last_candle_open": "2026-12-12T13:45:00Z",
+   "last_candle_open": "2026-12-13T05:15:00Z",
    "source": "delta_india",
-   "updated_at": "2026-12-12T13:54:37Z"
+   "updated_at": "2026-12-13T05:28:27Z"
   },
   "crypto/XRP_15m.json": {
-   "last_candle_open": "2026-12-12T13:45:00Z",
+   "last_candle_open": "2026-12-13T05:15:00Z",
    "source": "delta_india",
-   "updated_at": "2026-12-12T13:54:37Z"
+   "updated_at": "2026-12-13T05:28:27Z"
   },
   "nifty/NIFTY50_5m.json": {
    "last_candle_open": "2026-12-11T10:00:00Z",
@@ -57,5 +57,5 @@
   }
  },
  "schema": "candles index v1",
- "updated_at": "2026-12-12T13:54:37Z"
+ "updated_at": "2026-12-13T05:28:27Z"
 }
